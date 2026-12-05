@@ -61,7 +61,7 @@ Status proc_d(FILE *in, FILE *out) {
         }
     }
 
-    return ferror(in) ? STATUS_ERR_IO : STATUS_OK;
+    return STATUS_OK;
 }
 
 Status proc_i(FILE *in, FILE *out) {
@@ -86,7 +86,7 @@ Status proc_i(FILE *in, FILE *out) {
         }
     }
 
-    return ferror(in) ? STATUS_ERR_IO : STATUS_OK;
+    return STATUS_OK;
 }
 
 Status proc_s(FILE *in, FILE *out) {
@@ -118,7 +118,7 @@ Status proc_s(FILE *in, FILE *out) {
         }
     }
 
-    return ferror(in) ? STATUS_ERR_IO : STATUS_OK;
+    return STATUS_OK;
 }
 
 Status proc_a(FILE *in, FILE *out) {
@@ -133,7 +133,7 @@ Status proc_a(FILE *in, FILE *out) {
         }
     }
 
-    return ferror(in) ? STATUS_ERR_IO : STATUS_OK;
+    return STATUS_OK;
 }
 
 void print_err(Status s) {
@@ -144,7 +144,7 @@ void print_err(Status s) {
         "Cant open output",
         "Memory error",
         "I/O error",
-        "unknown flag"
+        "Unknown flag"
     };
 
     if (s >= 0 && s <= STATUS_ERR_UNKNOWN_FLAG) {

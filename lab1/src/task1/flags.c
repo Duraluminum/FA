@@ -73,6 +73,12 @@ Status multiples(long long x, int *count) {
 Status check_prime(long long x, bool *is_prime) {
     if (is_prime == NULL) return STATUS_ERR_NULL;
     if (x < 1) return STATUS_ERR_NOT_NATURAL;
+
+    if (x == 1) {
+        *is_prime = false;
+        return STATUS_ERR_UNIQUE_X;
+    }
+
     if (x < 2) {
         *is_prime = false;
         return STATUS_OK;

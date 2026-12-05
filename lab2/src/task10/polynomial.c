@@ -23,7 +23,7 @@ Status calc_poly(const double eps, const double a, double **out, const int deg, 
     if (out == NULL || deg < 0 || eps <= 0.0) return STATUS_ERR_BAD_DEGREE;
 
     size_t n = (size_t)deg + 1;
-    double *g = malloc(n * sizeof(double));
+    double *g = (double *)malloc(n * sizeof(double));
     if (g == NULL) return STATUS_ERR_NO_MEMORY;
 
     va_list args;

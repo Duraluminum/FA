@@ -2,23 +2,42 @@
 #include "fractions.h"
 
 
-int main(void) {
-    unsigned int base = 0;
+int main(int argc, char *argv[]) {
+    if (argc < 3) {
+        fprintf(stderr, "Usage: %s <base> <fraction1> [fraction2 ...]\n", argv[0]);
+        return 1;
+    }
 
-    printf("Enter base (2..36): ");
-    if (scanf("%u", &base) != 1 || base < 2 || base > 36) {
+    unsigned int base = 0;
+    const char *s = argv[1];
+
+    if (*s == '\0') {
         fprintf(stderr, "Error: base must be an integer in range [2; 36]\n");
         return 1;
     }
 
-    const char *f1 = "0.5";
-    const char *f2 = "0.1";
-    const char *f3 = "1/2";
-    const char *f4 = "3/8";
-    const char *f5 = "0.333333";
-    const char *f6 = "1/3";
+    while (*s != '\0') {
+        if (*s < '0' || *s > '9') {
+            fprintf(stderr, "Error: base must be an integer in range [2; 36]\n");
+            return 1;
+        }
 
-    process_fractions(base, 6, f1, f2, f3, f4, f5, f6);
+        unsigned int digit = (unsigned int)(*s - '0');
+        if (base > (36 - digit) / 10) {
+            fprintf(stderr, "Error: base must be an integer in range [2; 36]\n");
+            return 1;
+        }
 
-    return 0;
+        base = base * 10 + digit;
+        s++;
+    }
+
+    if (base < 2 || base > 36) {
+        fprintf(stderr, "Error: base must be an integer in range [2; 36]\n");
+        return 1;
+    }
+
+    Status status = process_fractions(base, argc - 2, (const char *const *)&argv[2]);
+
+    return status == STATUS_OK ? 0 : 1;
 }

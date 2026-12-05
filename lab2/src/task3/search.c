@@ -14,7 +14,7 @@ static size_t my_strlen(const char *str) {
 
 static SearchStatus read_file(FILE *file, char **data, size_t *length) {
     size_t used = 0, capacity = 1024;
-    char *buffer = malloc(capacity);
+    char *buffer = (char *)malloc(capacity);
     if (buffer == NULL) return SEARCH_MEMORY;
 
     int ch;
@@ -29,7 +29,7 @@ static SearchStatus read_file(FILE *file, char **data, size_t *length) {
 
             next = capacity * 2;
             
-            new_buffer = realloc(buffer, next);
+            new_buffer = (char *)realloc(buffer, next);
             if (new_buffer == NULL) {
                 free(buffer);
                 return SEARCH_MEMORY;

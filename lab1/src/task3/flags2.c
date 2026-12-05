@@ -104,9 +104,15 @@ Status solve_quadratic(double a, double b, double c, double eps, double roots[2]
 
     if (fabs(a) < eps) {
         if (fabs(b) < eps) {
+            if (fabs(c) < eps) {
+                *count = -1;
+                return STATUS_ERR_INF_ROOTS;
+            }
+
             *count = 0;
             return STATUS_ERR_NO_REAL_ROOTS;
         }
+        
         roots[0] = -c / b;
         *count = 1;
 

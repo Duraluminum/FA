@@ -59,7 +59,7 @@ SumStatus add_base_strings(const char *first, const char *second, int base, char
     capacity = length_first > length_second ? length_first : length_second;
     if (capacity > SIZE_MAX - 2) return SUM_MEMORY;
 
-    reversed = malloc(capacity + 2);
+    reversed = (char *)malloc(capacity + 2);
     if (reversed == NULL) return SUM_MEMORY;
 
     size_t i = 0, j = 0;
@@ -76,7 +76,7 @@ SumStatus add_base_strings(const char *first, const char *second, int base, char
 
     while (used > 1 && reversed[used - 1] == '0') used--;
 
-    text = malloc(used + 1);
+    text = (char *)malloc(used + 1);
     if (text == NULL) {
         free(reversed);
         return SUM_MEMORY;
@@ -96,7 +96,7 @@ SumStatus sum_base_array(int base, size_t count, const char *const *numbers, cha
     if (numbers == NULL || result == NULL || count == 0 || base < 2 || base > 36) return SUM_ARGUMENT;
 
     char *sum;
-    sum = malloc(2);
+    sum = (char *)malloc(2);
     if (sum == NULL) return SUM_MEMORY;
     sum[0] = '0';
     sum[1] = '\0';

@@ -49,7 +49,7 @@ int main(int argc, char *argv[]) {
             status = unique_permutations(coeffs[0], coeffs[1], coeffs[2], eps,
                                          perms, &perm_count);
             if (status != STATUS_OK) {
-                fprintf(stderr, "Error generating permutations: %d\n", status);
+                fprintf(stderr, "Error: permutations or count is null\n");
                 return 1;
             }
 
@@ -66,6 +66,8 @@ int main(int argc, char *argv[]) {
 
                 if (rs == STATUS_ERR_NO_REAL_ROOTS) {
                     printf("No real roots in eq.\n");
+                } else if (rs == STATUS_ERR_INF_ROOTS) {
+                    printf("Infinite roots.\n");
                 } else if (rs != STATUS_OK) {
                     printf("Error: %d\n", rs);
                 } else {

@@ -2,7 +2,6 @@
 #define BASES_H
 
 #include <stddef.h>
-#include <stdint.h>
 
 
 typedef enum {
@@ -18,7 +17,7 @@ typedef struct {
     int sign;
     size_t size;
     size_t capacity;
-    uint32_t *digits;
+    unsigned int *digits;
 } BigInt;
 
 Status read_line(char **line);

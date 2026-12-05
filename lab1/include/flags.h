@@ -13,7 +13,8 @@ typedef enum {
     STATUS_ERR_TOO_LARGE,
     STATUS_ERR_OVERFLOW,
     STATUS_ERR_RANGE,
-    STATUS_ERR_UNKNOWN_FLAG
+    STATUS_ERR_UNKNOWN_FLAG,
+    STATUS_ERR_UNIQUE_X
 } Status;
 
 Status parse_x(const char *str, long long *out);

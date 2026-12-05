@@ -40,6 +40,10 @@ int main(int argc, char *argv[]) {
             bool is_prime = false;
             status = check_prime(x, &is_prime);
 
+            if (status == STATUS_ERR_UNIQUE_X) {
+                fprintf(stderr, "%lld is unique\n", x);
+                return 1;
+            }
             if (status != STATUS_OK) {
                 fprintf(stderr, "Error in check_prime: %d\n", status);
                 return 1;

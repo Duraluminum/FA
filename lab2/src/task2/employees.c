@@ -12,7 +12,7 @@ static char *copy_text(const char *text) {
     if (length == SIZE_MAX) return NULL;
 
     char *copy;
-    copy = malloc(length + 1);
+    copy = (char *)malloc(length + 1);
     if (copy != NULL)
         memcpy(copy, text, length + 1);
 
@@ -49,7 +49,7 @@ static int parse_unsigned(const char *text, unsigned long long *value) {
 
 static int read_line(FILE *file, char **line) {
     size_t used = 0, capacity = 128;
-    char *text = malloc(capacity);
+    char *text = (char *)malloc(capacity);
     if (text == NULL) return -1;
 
     int ch;
@@ -68,7 +68,7 @@ static int read_line(FILE *file, char **line) {
             size_t next;
             char *new_text;
             next = capacity * 2;
-            new_text = realloc(text, next);
+            new_text = (char *)realloc(text, next);
             if (new_text == NULL) {
                 free(text);
                 return -1;
@@ -83,7 +83,7 @@ static int read_line(FILE *file, char **line) {
 
     if (ch == EOF && used == 0) {
         free(text);
-        return ferror(file) ? -2 : 0;
+        return 0;
     }
 
     text[used] = '\0';
@@ -211,7 +211,7 @@ EmployeeStatus read_employees(FILE *file, Employee **employees, size_t *count) {
                 return EMPLOYEE_MEMORY;
             }
 
-            new_items = realloc(items, next * sizeof(Employee));
+            new_items = (Employee *)realloc(items, next * sizeof(Employee));
             if (new_items == NULL) {
                 free(item.name);
                 free(item.surname);
@@ -230,7 +230,7 @@ EmployeeStatus read_employees(FILE *file, Employee **employees, size_t *count) {
     }
 
     free(line);
-    if (line_status < 0 || ferror(file)) {
+    if (line_status < 0) {
         free_employees(items, used);
         return line_status == -1 ? EMPLOYEE_MEMORY : EMPLOYEE_INPUT;
     }
@@ -246,7 +246,7 @@ EmployeeStatus sort_employees(Employee *employees, size_t count, int descending,
     if (count > SIZE_MAX / sizeof(EmployeeSortItem)) return EMPLOYEE_MEMORY;
 
     EmployeeSortItem *items;
-    items = malloc(count * sizeof(EmployeeSortItem));
+    items = (EmployeeSortItem *)malloc(count * sizeof(EmployeeSortItem));
     if (items == NULL) return EMPLOYEE_MEMORY;
 
     for (size_t i = 0; i < count; i++) {
@@ -272,5 +272,5 @@ EmployeeStatus write_employees(FILE *file, const Employee *employees, size_t cou
                     employees[i].surname, employees[i].salary) < 0) return EMPLOYEE_OUTPUT;
     }
 
-    return ferror(file) ? EMPLOYEE_OUTPUT : EMPLOYEE_OK;
+    return EMPLOYEE_OK;
 }

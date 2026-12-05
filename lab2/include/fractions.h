@@ -10,7 +10,7 @@ typedef enum {
     STATUS_ERR_RANGE
 } Status;
 
-Status process_fractions(unsigned int base, int count, ...);
+Status process_fractions(unsigned int base, int count, const char *const fractions[]);
 
 
 #endif

@@ -8,12 +8,17 @@
 #define BLOCK_BASE 1000000000U
 #define START_CAPACITY 4
 
+#define uint unsigned int
+#define ll long long
+#define ull unsigned long long
+
+
 static Status reserve(BigInt *number, size_t need) {
-    uint32_t *temp;
+    uint *temp;
     size_t capacity;
 
     if (number == NULL) return STATUS_ARGUMENT;
-    if (need > SIZE_MAX / sizeof(uint32_t)) return STATUS_MEMORY;
+    if (need > SIZE_MAX / sizeof(uint)) return STATUS_MEMORY;
     if (need <= number->capacity) return STATUS_OK;
 
     capacity = number->capacity ? number->capacity : START_CAPACITY;
@@ -22,7 +27,7 @@ static Status reserve(BigInt *number, size_t need) {
         capacity *= 2;
     }
 
-    temp = realloc(number->digits, capacity * sizeof(uint32_t));
+    temp = (uint *)realloc(number->digits, capacity * sizeof(uint));
     if (temp == NULL) return STATUS_MEMORY;
 
     number->digits = temp;
@@ -59,7 +64,7 @@ Status big_copy(BigInt *dest, const BigInt *src) {
     status = reserve(dest, src->size);
     if (status != STATUS_OK) return status;
 
-    memcpy(dest->digits, src->digits, src->size * sizeof(uint32_t));
+    memcpy(dest->digits, src->digits, src->size * sizeof(uint));
     dest->size = src->size;
     dest->sign = src->sign;
     return STATUS_OK;
@@ -73,7 +78,7 @@ Status read_line(char **line) {
 
     if (line == NULL) return STATUS_ARGUMENT;
 
-    result = malloc(capacity);
+    result = (char *)malloc(capacity);
     if (result == NULL) return STATUS_MEMORY;
 
     while (1) {
@@ -90,15 +95,18 @@ Status read_line(char **line) {
                 return STATUS_MEMORY;
             }
             capacity *= 2;
-            temp = realloc(result, capacity);
+            temp = (char *)realloc(result, capacity);
             if (temp == NULL) {
                 free(result);
                 return STATUS_MEMORY;
             }
+            
             result = temp;
         }
+
         result[size++] = (char)c;
     }
+
     result[size] = '\0';
     *line = result;
     return STATUS_OK;
@@ -161,21 +169,22 @@ Status big_from_string(const char *line, int base, BigInt *number) {
 
     for (; line[i] != '\0'; i++) {
         int digit = char_value(line[i]);
-        uint64_t carry;
+        ull carry;
         size_t j;
 
         if (digit < 0 || digit >= base) return STATUS_NUMBER;
 
-        carry = (uint64_t)digit;
+        carry = (ull)digit;
         for (j = 0; j < number->size; j++) {
-            uint64_t value = (uint64_t)number->digits[j] * base + carry;
-            number->digits[j] = (uint32_t)(value % BLOCK_BASE);
+            ull value = (ull)number->digits[j] * base + carry;
+            number->digits[j] = (uint)(value % BLOCK_BASE);
             carry = value / BLOCK_BASE;
         }
+
         if (carry != 0) {
             status = reserve(number, number->size + 1);
             if (status != STATUS_OK) return status;
-            number->digits[number->size++] = (uint32_t)carry;
+            number->digits[number->size++] = (uint)carry;
         }
     }
 
@@ -197,13 +206,14 @@ int compare_abs(const BigInt *a, const BigInt *b) {
             return a->digits[i] > b->digits[i] ? 1 : -1;
         }
     }
+
     return 0;
 }
 
 static Status add_abs(BigInt *a, const BigInt *b) {
     size_t i;
     size_t max_size;
-    uint64_t carry = 0;
+    ull carry = 0;
     Status status;
 
     max_size = a->size > b->size ? a->size : b->size;
@@ -213,33 +223,34 @@ static Status add_abs(BigInt *a, const BigInt *b) {
     if (status != STATUS_OK) return status;
 
     for (i = 0; i < max_size; i++) {
-        uint64_t value = carry;
+        ull value = carry;
         if (i < a->size) value += a->digits[i];
         if (i < b->size) value += b->digits[i];
-        a->digits[i] = (uint32_t)(value % BLOCK_BASE);
+        a->digits[i] = (uint)(value % BLOCK_BASE);
         carry = value / BLOCK_BASE;
     }
 
     a->size = max_size;
-    if (carry != 0) a->digits[a->size++] = (uint32_t)carry;
+    if (carry != 0) a->digits[a->size++] = (uint)carry;
 
     return STATUS_OK;
 }
 
 static void subtract_abs(BigInt *a, const BigInt *b) {
     size_t i;
-    int64_t borrow = 0;
+    ll borrow = 0;
 
     for (i = 0; i < a->size; i++) {
-        int64_t value = (int64_t)a->digits[i] - (i < b->size ? b->digits[i] : 0) - borrow;
+        ll value = (ll)a->digits[i] - (i < b->size ? b->digits[i] : 0) - borrow;
         if (value < 0) {
             value += BLOCK_BASE;
             borrow = 1;
         } else {
             borrow = 0;
         }
-        a->digits[i] = (uint32_t)value;
+        a->digits[i] = (uint)value;
     }
+
     normalize(a);
 }
 
@@ -274,23 +285,25 @@ Status big_add(BigInt *a, const BigInt *b) {
         status = big_copy(a, &temp);
         if (status == STATUS_OK) a->sign = b->sign;
     }
+
     big_free(&temp);
     return status;
 }
 
-static uint32_t divide_small(BigInt *number, uint32_t divisor) {
+static uint divide_small(BigInt *number, uint divisor) {
     size_t i = number->size;
-    uint64_t remainder = 0;
+    ull remainder = 0;
 
     while (i > 0) {
-        uint64_t value;
+        ull value;
         i--;
         value = remainder * BLOCK_BASE + number->digits[i];
-        number->digits[i] = (uint32_t)(value / divisor);
+        number->digits[i] = (uint)(value / divisor);
         remainder = value % divisor;
     }
+
     normalize(number);
-    return (uint32_t)remainder;
+    return (uint)remainder;
 }
 
 Status big_to_base(const BigInt *number, int base, char **result) {
@@ -302,7 +315,7 @@ Status big_to_base(const BigInt *number, int base, char **result) {
 
     if (number == NULL || result == NULL || base < 2 || base > 36) return STATUS_ARGUMENT;
 
-    text = malloc(capacity);
+    text = (char *)malloc(capacity);
     if (text == NULL) return STATUS_MEMORY;
 
     big_init(&temp);
@@ -317,11 +330,12 @@ Status big_to_base(const BigInt *number, int base, char **result) {
         text[1] = '\0';
         big_free(&temp);
         *result = text;
+
         return STATUS_OK;
     }
 
     while (temp.sign != 0) {
-        uint32_t remainder;
+        uint remainder;
         if (size + 1 >= capacity) {
             char *new_text;
             if (capacity > SIZE_MAX / 2) {
@@ -329,16 +343,19 @@ Status big_to_base(const BigInt *number, int base, char **result) {
                 big_free(&temp);
                 return STATUS_MEMORY;
             }
+
             capacity *= 2;
-            new_text = realloc(text, capacity);
+            new_text = (char *)realloc(text, capacity);
             if (new_text == NULL) {
                 free(text);
                 big_free(&temp);
                 return STATUS_MEMORY;
             }
+
             text = new_text;
         }
-        remainder = divide_small(&temp, (uint32_t)base);
+
+        remainder = divide_small(&temp, (uint)base);
         text[size++] = value_char((int)remainder);
     }
 
@@ -350,15 +367,18 @@ Status big_to_base(const BigInt *number, int base, char **result) {
                 big_free(&temp);
                 return STATUS_MEMORY;
             }
+
             capacity *= 2;
-            new_text = realloc(text, capacity);
+            new_text = (char *)realloc(text, capacity);
             if (new_text == NULL) {
                 free(text);
                 big_free(&temp);
                 return STATUS_MEMORY;
             }
+
             text = new_text;
         }
+
         text[size++] = '-';
     }
 

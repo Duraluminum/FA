@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include "arrays.h"
 
+#define ull unsigned long long
+
 
 Status parse_int(const char *str, int *out) {
     if (str == NULL || out == NULL) return STATUS_INVALID_ARGUMENT;
@@ -30,6 +32,7 @@ Status parse_int(const char *str, int *out) {
     }
 
     *out = (int)(val * sign);
+
     return STATUS_OK;
 }
 
@@ -37,16 +40,16 @@ Status generate_random_int(int min, int max, int *result) {
     if (result == NULL) return STATUS_INVALID_ARGUMENT;
     if (min > max) return STATUS_INVALID_VALUE;
 
-    const uint64_t random_space = 1ULL << 60;
-    uint64_t range = (uint64_t)((long long)max - (long long)min) + 1ULL;
-    uint64_t limit = random_space - random_space % range;
-    uint64_t random_value;
+    const ull random_space = 1ULL << 60;
+    ull range = (ull)((long long)max - (long long)min) + 1ULL;
+    ull limit = random_space - random_space % range;
+    ull random_value;
 
     do {
         random_value = 0;
         for (int i = 0; i < 4; i++) {
             int part = rand() % 32768;
-            random_value = (random_value << 15) | (uint64_t)part;
+            random_value = (random_value << 15) | (ull)part;
         }
     } while (random_value >= limit);
 
@@ -63,6 +66,7 @@ Status fill_array(int *array, size_t size, int min, int max) {
         Status status = generate_random_int(min, max, &array[i]);
         if (status != STATUS_OK) return status;
     }
+
     return STATUS_OK;
 }
 
@@ -76,6 +80,7 @@ Status find_min_max(const int *array, size_t size, size_t *min_index, size_t *ma
         if (array[i] < array[*min_index]) *min_index = i;
         if (array[i] > array[*max_index]) *max_index = i;
     }
+
     return STATUS_OK;
 }
 
@@ -88,6 +93,7 @@ Status swap_elements(int *array, size_t size, size_t first_index, size_t second_
     int temp = array[first_index];
     array[first_index] = array[second_index];
     array[second_index] = temp;
+
     return STATUS_OK;
 }
 
@@ -111,6 +117,7 @@ Status create_random_array(int **array, size_t *size) {
 
     *array = new_array;
     *size = (size_t)random_size;
+
     return STATUS_OK;
 }
 
@@ -131,6 +138,7 @@ Status find_nearest(const int *array, size_t size, int value, int *nearest) {
             *nearest = array[i];
         }
     }
+
     return STATUS_OK;
 }
 
@@ -164,5 +172,6 @@ Status print_array(const int *array, size_t size) {
         printf("%d ", array[i]);
     }
     printf("\n");
+
     return STATUS_OK;
 }

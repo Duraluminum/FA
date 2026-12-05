@@ -1,6 +1,5 @@
 #include <stdio.h>
-#include <stdlib.h>
-#include <stdarg.h>
+#include <limits.h>
 #include "fractions.h"
 
 
@@ -72,7 +71,9 @@ static Status check_fraction_str(const char *str, unsigned int base) {
 
         q = 0;
         while (*s >= '0' && *s <= '9') {
-            q = q * 10 + (unsigned int)(*s - '0');
+            unsigned int digit = (unsigned int)(*s - '0');
+            if (q > (ULLONG_MAX - digit) / 10) return STATUS_ERR_BAD_NUMBER;
+            q = q * 10 + digit;
             s++;
         }
 
@@ -99,6 +100,9 @@ static Status check_fraction_str(const char *str, unsigned int base) {
             if (*s < '0' || *s > '9') return STATUS_ERR_BAD_NUMBER;
 
             unsigned int digit = (unsigned int)(*s - '0');
+            if (p > (ULLONG_MAX - digit) / 10 || q > ULLONG_MAX / 10)
+                return STATUS_ERR_BAD_NUMBER;
+
             p = p * 10 + digit;
             q *= 10;
             has_digit = 1;
@@ -113,7 +117,7 @@ static Status check_fraction_str(const char *str, unsigned int base) {
         if (!has_digit) return STATUS_ERR_BAD_NUMBER;
     }
 
-    if (p >= q) return STATUS_ERR_RANGE;
+    if (p == 0 || p >= q) return STATUS_ERR_RANGE;
 
     if (has_finite_representation(p, q, base)) {
         printf("Fraction %s in base %u is finite\n", str, base);
@@ -124,19 +128,21 @@ static Status check_fraction_str(const char *str, unsigned int base) {
     return STATUS_OK;
 }
 
-Status process_fractions(unsigned int base, int count, ...) {
-    va_list args;
-    va_start(args, count);
+Status process_fractions(unsigned int base, int count, const char *const fractions[]) {
+    if (base < 2 || base > 36) return STATUS_ERR_BAD_BASE;
+    if (count < 1 || fractions == NULL) return STATUS_ERR_NULL;
+
+    Status result = STATUS_OK;
 
     for (int i = 0; i < count; i++) {
-        const char *str = va_arg(args, const char *);
-        Status status = check_fraction_str(str, base);
+        Status status = check_fraction_str(fractions[i], base);
 
         if (status != STATUS_OK) {
-            fprintf(stderr, "Error: invalid fraction '%s'; code: %d\n", str, (int)status);
+            fprintf(stderr, "Error: invalid fraction '%s'; code: %d\n",
+                    fractions[i] == NULL ? "(null)" : fractions[i], (int)status);
+            if (result == STATUS_OK) result = status;
         }
     }
-    va_end(args);
 
-    return STATUS_OK;
+    return result;
 }

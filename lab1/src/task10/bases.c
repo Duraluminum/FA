@@ -60,6 +60,13 @@ Status big_copy(BigInt *dest, const BigInt *src) {
 
     if (dest == NULL || src == NULL) return STATUS_ARGUMENT;
     if (dest == src) return STATUS_OK;
+    if (src->size > 0 && src->digits == NULL) return STATUS_ARGUMENT;
+
+    if (src->size == 0) {
+        dest->size = 0;
+        dest->sign = 0;
+        return STATUS_OK;
+    }
 
     status = reserve(dest, src->size);
     if (status != STATUS_OK) return status;
@@ -77,6 +84,7 @@ Status read_line(char **line) {
     int c;
 
     if (line == NULL) return STATUS_ARGUMENT;
+    *line = NULL;
 
     result = (char *)malloc(capacity);
     if (result == NULL) return STATUS_MEMORY;
@@ -88,7 +96,7 @@ Status read_line(char **line) {
             return STATUS_INPUT;
         }
         if (c == '\n') break;
-        if (size + 1 >= capacity) {
+        if (size >= capacity - 1) {
             char *temp;
             if (capacity > SIZE_MAX / 2) {
                 free(result);
@@ -176,7 +184,7 @@ Status big_from_string(const char *line, int base, BigInt *number) {
 
         carry = (ull)digit;
         for (j = 0; j < number->size; j++) {
-            ull value = (ull)number->digits[j] * base + carry;
+            ull value = (ull)number->digits[j] * (ull)base + carry;
             number->digits[j] = (uint)(value % BLOCK_BASE);
             carry = value / BLOCK_BASE;
         }
@@ -194,12 +202,11 @@ Status big_from_string(const char *line, int base, BigInt *number) {
 }
 
 int compare_abs(const BigInt *a, const BigInt *b) {
-    size_t i;
-
     if (a == NULL || b == NULL) return 0;
-    if (a->size != b->size) return a->size > b->size ? 1 : -1;
 
-    i = a->size;
+    if (a->size != b->size) return a->size > b->size ? 1 : -1;
+    
+    size_t i = a->size;
     while (i > 0) {
         i--;
         if (a->digits[i] != b->digits[i]) {
@@ -330,13 +337,12 @@ Status big_to_base(const BigInt *number, int base, char **result) {
         text[1] = '\0';
         big_free(&temp);
         *result = text;
-
         return STATUS_OK;
     }
 
     while (temp.sign != 0) {
         uint remainder;
-        if (size + 1 >= capacity) {
+        if (size >= capacity - 1) {
             char *new_text;
             if (capacity > SIZE_MAX / 2) {
                 free(text);
@@ -360,7 +366,7 @@ Status big_to_base(const BigInt *number, int base, char **result) {
     }
 
     if (number->sign < 0) {
-        if (size + 1 >= capacity) {
+        if (size >= capacity - 1) {
             char *new_text;
             if (capacity > SIZE_MAX / 2) {
                 free(text);

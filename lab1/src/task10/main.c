@@ -11,7 +11,7 @@ static Status print_number(const char *name, const BigInt *number, int input_bas
 
     status = big_to_base(number, input_base, &text);
     if (status != STATUS_OK) return status;
-    if (printf("%s: %s\n", name, text) < 0) {
+    if (printf("%s (base %d): %s\n", name, input_base, text) < 0) {
         free(text);
         return STATUS_OUTPUT;
     }
@@ -26,7 +26,36 @@ static Status print_number(const char *name, const BigInt *number, int input_bas
         }
         free(text);
     }
+
     return STATUS_OK;
+}
+
+static Status print_error(Status status) {
+    const char *message;
+
+    switch (status) {
+        case STATUS_ARGUMENT:
+            message = "Invalid function argument";
+            break;
+        case STATUS_MEMORY:
+            message = "Memory allocation error";
+            break;
+        case STATUS_INPUT:
+            message = "Input error";
+            break;
+        case STATUS_NUMBER:
+            message = "Invalid number or base";
+            break;
+        case STATUS_OUTPUT:
+            message = "Output error";
+            break;
+        default:
+            message = "Unknown error";
+            break;
+    }
+
+    if (fprintf(stderr, "%s\n", message) < 0) return STATUS_OUTPUT;
+    return status;
 }
 
 int main(void) {
@@ -98,6 +127,8 @@ int main(void) {
     } else if (status == STATUS_OK) {
         printf("No numbers entered.\n");
     }
+
+    if (status != STATUS_OK) print_error(status);
 
     big_free(&number);
     big_free(&sum);

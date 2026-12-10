@@ -31,12 +31,31 @@ Status parse_flag(const char *arg, char *out, int *has_n) {
 char *make_file_name(const char *in_name) {
     if (!in_name) return NULL;
 
-    const char *pfx = "out_";
-    size_t len = strlen(pfx) + strlen(in_name) + 1;
+    const char *base = in_name;
+    const char *slash = strrchr(in_name, '/');
+    const char *backslash = strrchr(in_name, '\\');
+
+    if (slash && slash > base) base = slash + 1;
+    if (backslash && backslash > base - 1) {
+        base = backslash + 1;
+    }
+
+    if (!*base) return NULL;
+
+    size_t path_len = (size_t)(base - in_name);
+    size_t name_len = strlen(base);
+
+    if (path_len > SIZE_MAX - name_len - 5) return NULL;
+
+    size_t len = path_len + name_len + 5;
+
     char *buf = (char *)malloc(len);
     if (!buf) return NULL;
 
-    snprintf(buf, len, "%s%s", pfx, in_name);
+    memcpy(buf, in_name, path_len);
+    memcpy(buf + path_len, "out_", 4);
+    memcpy(buf + path_len + 4, base, name_len + 1);
+
     return buf;
 }
 

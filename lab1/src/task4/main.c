@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "files.h"
 
 
@@ -25,6 +26,12 @@ int main(int argc, char *argv[]) {
     char *out_name = has_n ? my_strdup(argv[3]) : make_file_name(argv[2]);
     if (!out_name) {
         print_err(STATUS_ERR_MEM);
+        return EXIT_FAILURE;
+    }
+
+    if (strcmp(argv[2], out_name) == 0) {
+        print_err(STATUS_FILE_NAME);
+        free(out_name);
         return EXIT_FAILURE;
     }
 

@@ -11,7 +11,8 @@ typedef enum {
     STATUS_ERR_OPEN_OUT,
     STATUS_ERR_MEM,
     STATUS_ERR_IO,
-    STATUS_ERR_UNKNOWN_FLAG
+    STATUS_ERR_UNKNOWN_FLAG,
+    STATUS_FILE_NAME
 } Status;
 
 Status parse_flag(const char *arg, char *out, int *has_n);

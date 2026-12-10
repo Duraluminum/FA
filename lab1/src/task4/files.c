@@ -144,10 +144,11 @@ void print_err(Status s) {
         "Cant open output",
         "Memory error",
         "I/O error",
-        "Unknown flag"
+        "Unknown flag",
+        "Names of files are identical"
     };
 
-    if (s >= 0 && s <= STATUS_ERR_UNKNOWN_FLAG) {
+    if (s >= 0 && s <= STATUS_FILE_NAME) {
         fprintf(stderr, "Error: %s\n", messages[s]);
     } else {
         fprintf(stderr, "Error: Unknown error\n");

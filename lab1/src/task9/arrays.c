@@ -106,7 +106,7 @@ Status create_random_array(int **array, size_t *size) {
 
     if ((size_t)random_size > CUSTOM_SIZE_MAX / sizeof(int)) return STATUS_RANGE_ERROR;
 
-    int *new_array = malloc((size_t)random_size * sizeof(int));
+    int *new_array = (int *)malloc((size_t)random_size * sizeof(int));
     if (new_array == NULL) return STATUS_MEMORY_ERROR;
 
     status = fill_array(new_array, (size_t)random_size, MIN_VALUE, MAX_VALUE);
@@ -147,7 +147,7 @@ Status create_array_c(const int *array_a, size_t size_a, const int *array_b, siz
     if (size_a == 0 || size_b == 0) return STATUS_INVALID_VALUE;
     if (size_a > CUSTOM_SIZE_MAX / sizeof(int)) return STATUS_RANGE_ERROR;
 
-    int *new_array = malloc(size_a * sizeof(int));
+    int *new_array = (int *)malloc(size_a * sizeof(int));
     if (new_array == NULL) return STATUS_MEMORY_ERROR;
 
     for (size_t i = 0; i < size_a; i++) {

@@ -29,7 +29,7 @@ int read_line(char **line) {
     if (line == NULL) return -2;
 
     size_t used = 0, capacity = 128;
-    char *text = malloc(capacity);
+    char *text = (char *)malloc(capacity);
     if (text == NULL) return -1;
 
     int ch;
@@ -39,14 +39,14 @@ int read_line(char **line) {
             return -2;
         }
 
-        if (used + 1 >= capacity) {
+        if (used >= capacity - 1) {
             if (capacity > SIZE_MAX / 2) {
                 free(text);
                 return -1;
             }
 
             size_t next = capacity * 2;
-            char *new_text = realloc(text, next);
+            char *new_text = (char *)realloc(text, next);
             if (new_text == NULL) {
                 free(text);
                 return -1;
@@ -57,11 +57,6 @@ int read_line(char **line) {
         }
 
         text[used++] = (char)ch;
-    }
-
-    if (ch == EOF && ferror(stdin)) {
-        free(text);
-        return -2;
     }
 
     if (ch == EOF && used == 0) {
@@ -94,7 +89,7 @@ size_t split_line(char *line, char **tokens, size_t limit) {
 
 char *copy_name(const char *name) {
     size_t length = strlen(name);
-    char *copy = malloc(length + 1);
+    char *copy = (char *)malloc(length + 1);
     if (copy != NULL) memcpy(copy, name, length + 1);
 
     return copy;
@@ -124,8 +119,8 @@ BackupStatus choose_files(const BackupFile *files, size_t count, size_t capacity
             if (strcmp(files[i].name, files[j].name) == 0) return BACKUP_VALUE;
     }
 
-    unsigned long long *dp = calloc(cells, sizeof(unsigned long long));
-    unsigned char *selected = calloc(count, sizeof(unsigned char));
+    unsigned long long *dp = (unsigned long long *)calloc(cells, sizeof(unsigned long long));
+    unsigned char *selected = (unsigned char *)calloc(count, sizeof(unsigned char));
     if (dp == NULL || selected == NULL) {
         free(dp);
         free(selected);
@@ -171,7 +166,7 @@ BackupStatus choose_files(const BackupFile *files, size_t count, size_t capacity
 
     BackupFile *chosen = NULL;
     if (chosen_count > 0) {
-        chosen = calloc(chosen_count, sizeof(BackupFile));
+        chosen = (BackupFile *)calloc(chosen_count, sizeof(BackupFile));
         if (chosen == NULL) {
             free(dp);
             free(selected);

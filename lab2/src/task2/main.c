@@ -1,6 +1,18 @@
 #include <stdio.h>
+#include <sys/stat.h>
 #include "employees.h"
 
+
+static int is_same_file(const char *path1, const char *path2) {
+    struct stat stat1;
+    struct stat stat2;
+
+    if (stat(path1, &stat1) != 0 || stat(path2, &stat2) != 0) {
+        return 0;
+    }
+
+    return (stat1.st_dev == stat2.st_dev) && (stat1.st_ino == stat2.st_ino);
+}
 
 int main(int argc, char *argv[]) {
     FILE *input = NULL;
@@ -18,6 +30,11 @@ int main(int argc, char *argv[]) {
     status = parse_sort_flag(argv[2], &descending);
     if (status != EMPLOYEE_OK) {
         fprintf(stderr, "Error parsing flag: %d\n", status);
+        return 1;
+    }
+
+    if (is_same_file(argv[1], argv[3])) {
+        fprintf(stderr, "Error: input and output files must be different\n");
         return 1;
     }
 

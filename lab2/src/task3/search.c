@@ -1,7 +1,11 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
 #include "../../include/search.h"
+
+
+#define BLOCK_SIZE 65536
 
 
 static size_t my_strlen(const char *str) {
@@ -12,103 +16,143 @@ static size_t my_strlen(const char *str) {
     return length;
 }
 
-static SearchStatus read_file(FILE *file, char **data, size_t *length) {
-    size_t used = 0, capacity = 1024;
-    char *buffer = (char *)malloc(capacity);
-    if (buffer == NULL) return SEARCH_MEMORY;
+static size_t *build_prefix(const char *needle, size_t length) {
+    size_t *prefix;
+    size_t i, matched;
 
-    int ch;
-    while ((ch = fgetc(file)) != EOF) {
-        if (used + 1 >= capacity) {
-            size_t next;
-            char *new_buffer;
-            if (capacity > SIZE_MAX / 2) {
-                free(buffer);
-                return SEARCH_MEMORY;
-            }
+    if (length > SIZE_MAX / sizeof(size_t)) return NULL;
 
-            next = capacity * 2;
-            
-            new_buffer = (char *)realloc(buffer, next);
-            if (new_buffer == NULL) {
-                free(buffer);
-                return SEARCH_MEMORY;
-            }
+    prefix = (size_t *)malloc(length * sizeof(size_t));
+    if (prefix == NULL) return NULL;
 
-            buffer = new_buffer;
-            capacity = next;
-        }
+    prefix[0] = 0;
+    matched = 0;
 
-        buffer[used++] = (char)ch;
+    for (i = 1; i < length; i++) {
+        while (matched > 0 && needle[i] != needle[matched])
+            matched = prefix[matched - 1];
+
+        if (needle[i] == needle[matched])
+            matched++;
+
+        prefix[i] = matched;
     }
 
-    if (ferror(file)) {
-        free(buffer);
-        return SEARCH_INPUT;
-    }
-
-    buffer[used] = '\0';
-    *data = buffer;
-    *length = used;
-    return SEARCH_OK;
+    return prefix;
 }
 
-static int matches_at(const char *data, size_t data_length, size_t position, const char *needle, size_t needle_length) {
-    if (position > data_length || needle_length > data_length - position) return 0;
+static SearchStatus search_file(FILE *file, const char *needle, size_t needle_length) {
+    unsigned char buffer[BLOCK_SIZE];
+    size_t *prefix;
+    size_t *lines, *columns;
+    size_t line = 1, column = 1;
+    size_t matched = 0, position = 0;
+    size_t read_count, i;
+    SearchStatus status = SEARCH_OK;
 
-    for (size_t i = 0; i < needle_length; i++)
-        if (data[position + i] != needle[i]) return 0;
+    if (needle_length > SIZE_MAX / sizeof(size_t)) return SEARCH_MEMORY;
 
-    return 1;
+    prefix = build_prefix(needle, needle_length);
+    if (prefix == NULL) return SEARCH_MEMORY;
+
+    lines = (size_t *)malloc(needle_length * sizeof(size_t));
+    columns = (size_t *)malloc(needle_length * sizeof(size_t));
+
+    if (lines == NULL || columns == NULL) {
+        free(prefix);
+        free(lines);
+        free(columns);
+        return SEARCH_MEMORY;
+    }
+
+    while ((read_count = fread(buffer, 1, BLOCK_SIZE, file)) > 0) {
+        for (i = 0; i < read_count; i++) {
+            unsigned char ch = buffer[i];
+
+            lines[position] = line;
+            columns[position] = column;
+
+            while (matched > 0 && ch != (unsigned char)needle[matched])
+                matched = prefix[matched - 1];
+
+            if (ch == (unsigned char)needle[matched])
+                matched++;
+
+            if (matched == needle_length) {
+                size_t start = (position + 1) % needle_length;
+
+                if (printf("Line %zu, character %zu\n", lines[start], columns[start]) < 0) {
+                    status = SEARCH_OUTPUT;
+                    break;
+                }
+
+                matched = prefix[matched - 1];
+            }
+
+            if (ch == '\n') {
+                line++;
+                column = 1;
+            } else {
+                column++;
+            }
+
+            position++;
+            if (position == needle_length) position = 0;
+        }
+
+        if (status != SEARCH_OK) break;
+
+        if (read_count < BLOCK_SIZE) {
+            if (!feof(file)) status = SEARCH_INPUT;
+            break;
+        }
+    }
+
+    free(prefix);
+    free(lines);
+    free(columns);
+
+    return status;
 }
 
 SearchStatus find_in_files_array(const char *substring, size_t count, const char *const *paths) {
+    size_t needle_length, file_index;
+    SearchStatus result = SEARCH_OK;
+
     if (substring == NULL || paths == NULL || count == 0) return SEARCH_ARGUMENT;
 
-    size_t needle_length, file_index;
     needle_length = my_strlen(substring);
     if (needle_length == 0) return SEARCH_EMPTY;
 
-    SearchStatus result = SEARCH_OK;
     for (file_index = 0; file_index < count; file_index++) {
         FILE *file;
-        char *data = NULL;
-        size_t length = 0, position, line = 1, column = 1;
         SearchStatus status;
-        if (paths[file_index] == NULL || paths[file_index][0] == '\0') return SEARCH_ARGUMENT;
 
-        file = fopen(paths[file_index], "r");
+        if (paths[file_index] == NULL || paths[file_index][0] == '\0')
+            return SEARCH_ARGUMENT;
+
+        file = fopen(paths[file_index], "rb");
         if (file == NULL) {
             fprintf(stderr, "Error opening file: %s\n", paths[file_index]);
             result = SEARCH_OPEN;
             continue;
         }
 
-        status = read_file(file, &data, &length);
-        if (fclose(file) != 0 && status == SEARCH_OK) status = SEARCH_INPUT;
+        if (printf("File: %s\n", paths[file_index]) < 0) {
+            status = SEARCH_OUTPUT;
+        } else {
+            status = search_file(file, substring, needle_length);
+        }
+
+        if (fclose(file) != 0 && status == SEARCH_OK)
+            status = SEARCH_INPUT;
+
         if (status != SEARCH_OK) {
-            fprintf(stderr, "Error reading file: %s\n", paths[file_index]);
-            free(data);
+            if (status == SEARCH_INPUT)
+                fprintf(stderr, "Error reading file: %s\n", paths[file_index]);
+
             result = status;
-            continue;
         }
-
-        printf("File: %s\n", paths[file_index]);
-        for (position = 0; position < length; position++) {
-            if (matches_at(data, length, position, substring, needle_length)) {
-                if (printf("Line %zu, character %zu\n", line, column) < 0) result = SEARCH_OUTPUT;
-            }
-
-            if (data[position] == '\n') {
-                line++;
-                column = 1;
-
-            } else {
-                column++;
-            }
-        }
-
-        free(data);
     }
 
     return result;

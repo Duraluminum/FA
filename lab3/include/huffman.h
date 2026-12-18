@@ -5,13 +5,16 @@
 
 
 typedef enum {
-    HUFFMAN_OK = 0,
-    HUFFMAN_ARGUMENT,
-    HUFFMAN_OPEN,
-    HUFFMAN_INPUT,
-    HUFFMAN_MEMORY,
-    HUFFMAN_OVERFLOW
-} HuffmanStatus;
+    STATUS_OK = 0,
+    STATUS_ARGUMENT,
+    STATUS_MEMORY,
+    STATUS_INPUT,
+    STATUS_OUTPUT,
+    STATUS_NUMBER,
+    STATUS_OPEN,
+    STATUS_NOT_FOUND,
+    STATUS_OVERFLOW
+} Status;
 
 typedef struct HuffmanNode {
     uint64_t frequency;
@@ -29,7 +32,7 @@ typedef struct {
     double saving_percent;
 } HuffmanResult;
 
-HuffmanStatus analyze_file(const char *path, HuffmanResult *result);
+Status analyze_file(const char *path, HuffmanResult *result);
 void print_huffman_result(const HuffmanResult *result);
 
 

@@ -1,0 +1,4 @@
+1 Alice Smith CS101 5 4 5 5 4
+2 Bob Brown CS101 3 4 3 4 3
+3 Clara Jones CS102 5 5 5 5 5
+4 David Smith CS102 4 4 4 4 4

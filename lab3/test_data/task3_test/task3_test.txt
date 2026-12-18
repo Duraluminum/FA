@@ -1,0 +1,8 @@
+./task3.out ../test_data/task3_test/sample.txt
+./task3.out ../test_data/task3_test/empty.txt
+./task3.out ../test_data/task3_test/single.txt
+./task3.out ../test_data/task3_test/special.txt
+./task3.out ../test_data/task3_test/large.txt
+
+./task3.out
+./task3.out ../test_data/task3_test/not_found.txt

@@ -1,0 +1,5 @@
+./task7.out -r ../test_data/task7_test/first.txt ../test_data/task7_test/second.txt ../test_data/task7_test/output_rflag.txt
+./task7.out -a ../test_data/task7_test/input.txt ../test_data/task7_test/output_aflag.txt
+
+./task7.out -r ../test_data/task7_test/first.txt ../test_data/task7_test/first.txt ../test_data/task7_test/output.txt
+./task7.out -r ../test_data/task7_test/first.txt ../test_data/task7_test/second.txt ../test_data/task7_test/first.txt

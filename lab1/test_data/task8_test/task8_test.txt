@@ -1,0 +1,4 @@
+./task8.out ../test_data/task8_test/input.txt ../test_data/task8_test/output.txt
+
+./task8.out ../test_data/task8_test/input.txt ../test_data/task8_test/input.txt
+./task8.out ../test_data/task8_test/invalid.txt ../test_data/task8_test/output.txt

@@ -1,0 +1,12 @@
+./task6.out -p 1e-10 4 0 0 4 0 4 3 0 3
+./task6.out -p 1e-10 4 0 0 4 3 0 3 4 0
+./task6.out -v 2 3 1 -3 2 5
+./task6.out -k 10 8 0 1 9 10 45 55 99 100
+./task6.out -g 3 2 8 4
+./task6.out -e 2 -10
+./task6.out -b 1 2 1e-10 sqrt2
+./task6.out -b 0 1 1e-10 sine
+./task6.out -b 0 1 1e-10 cosine
+
+./task6.out -g 2 2 8                // ??? доделать
+./task6.out -b 3 4 1e-10 sqrt2

@@ -1,0 +1,26 @@
+./task7.out ../test_data/task7_test/residents.txt
+1
+2
+1
+Smith
+3
+Brown
+Alice
+
+09.09.2000
+W
+500.5
+3
+Green
+John
+Paul
+01.01.1990
+M
+700
+7
+1
+6
+../test_data/task7_test/saved.txt
+0
+
+./task7.out

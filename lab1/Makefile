@@ -4,7 +4,7 @@ CFLAGS = -std=c99 -Wall -Wextra -Iinclude -g
 BUILD_DIR = build
 SRC_DIR = src
 
-TASKS = 1 3 4 9 10
+TASKS = 1 3 4 6 7 8 9 10
 
 TARGETS = $(addprefix $(BUILD_DIR)/task, $(addsuffix .out, $(TASKS)))
 
